@@ -178,18 +178,6 @@ Admins can view:
 - Payment method analysis
 - Business metrics
 
-## 🧪 Testing
-
-### Test Accounts
-
-**Admin Account:**
-- Email: admin@restaurant.com
-- Password: admin123
-
-**Customer Account:**
-- Email: customer@restaurant.com
-- Password: customer123
-
 ## 📱 Responsive Design
 
 - ✅ Desktop (1920px+)
