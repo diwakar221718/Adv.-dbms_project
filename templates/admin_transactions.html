@@ -1,0 +1,345 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="admin-transactions-container">
+  <div class="admin-header">
+    <div class="header-content">
+      <h1><i class="fas fa-exchange-alt"></i> Transaction Management</h1>
+      <p>Monitor and manage all payment transactions</p>
+    </div>
+  </div>
+
+  <!-- Transaction Summary -->
+  <div class="summary-cards">
+    <div class="summary-card">
+      <div class="card-icon">💰</div>
+      <div class="card-content">
+        <h4>Total Revenue</h4>
+        <p class="card-value">${{ "%.2f"|format(summary.total_revenue) }}</p>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-icon">✅</div>
+      <div class="card-content">
+        <h4>Completed</h4>
+        <p class="card-value">{{ summary.completed_count }}</p>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-icon">⏳</div>
+      <div class="card-content">
+        <h4>Pending</h4>
+        <p class="card-value">{{ summary.pending_count }}</p>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-icon">❌</div>
+      <div class="card-content">
+        <h4>Failed</h4>
+        <p class="card-value">{{ summary.failed_count }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Methods Breakdown -->
+  <div class="payment-methods-section">
+    <h3>Payment Methods Breakdown</h3>
+    <div class="methods-grid">
+      {% for method in summary.payment_methods %}
+      <div class="method-card">
+        <div class="method-icon">
+          {% if method.payment_method == 'card' %}
+            <i class="fas fa-credit-card"></i>
+          {% elif method.payment_method == 'cash' %}
+            <i class="fas fa-money-bill"></i>
+          {% elif method.payment_method == 'wallet' %}
+            <i class="fas fa-wallet"></i>
+          {% elif method.payment_method == 'bank' %}
+            <i class="fas fa-university"></i>
+          {% endif %}
+        </div>
+        <div class="method-content">
+          <h5>
+            {% if method.payment_method == 'card' %}
+              Credit/Debit Card
+            {% elif method.payment_method == 'cash' %}
+              Cash on Delivery
+            {% elif method.payment_method == 'wallet' %}
+              Digital Wallet
+            {% elif method.payment_method == 'bank' %}
+              Bank Transfer
+            {% endif %}
+          </h5>
+          <p>{{ method.count }} transactions</p>
+          <p class="amount">${{ "%.2f"|format(method.total) }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Transactions Table -->
+  <div class="transactions-section">
+    <h3>All Transactions</h3>
+    {% if transactions %}
+      <div class="table-responsive">
+        <table class="table transactions-table">
+          <thead>
+            <tr>
+              <th>Transaction ID</th>
+              <th>Customer</th>
+              <th>Order ID</th>
+              <th>Amount</th>
+              <th>Payment Method</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for transaction in transactions %}
+            <tr>
+              <td><strong>#{{ transaction.id }}</strong></td>
+              <td>{{ transaction.name }}</td>
+              <td><strong>#{{ transaction.order_id }}</strong></td>
+              <td>${{ "%.2f"|format(transaction.amount) }}</td>
+              <td>
+                <span class="badge bg-info">
+                  {% if transaction.payment_method == 'card' %}
+                    <i class="fas fa-credit-card"></i> Card
+                  {% elif transaction.payment_method == 'cash' %}
+                    <i class="fas fa-money-bill"></i> Cash
+                  {% elif transaction.payment_method == 'wallet' %}
+                    <i class="fas fa-wallet"></i> Wallet
+                  {% elif transaction.payment_method == 'bank' %}
+                    <i class="fas fa-university"></i> Bank
+                  {% else %}
+                    Pending
+                  {% endif %}
+                </span>
+              </td>
+              <td>
+                <span class="badge {% if transaction.status == 'completed' %}bg-success{% elif transaction.status == 'pending' %}bg-warning{% else %}bg-danger{% endif %}">
+                  {% if transaction.status == 'completed' %}
+                    <i class="fas fa-check"></i> Completed
+                  {% elif transaction.status == 'pending' %}
+                    <i class="fas fa-clock"></i> Pending
+                  {% else %}
+                    <i class="fas fa-times"></i> Failed
+                  {% endif %}
+                </span>
+              </td>
+              <td>{{ transaction.created_at }}</td>
+              <td>
+                <form method="POST" action="/admin/transaction/{{ transaction.id }}/status" style="display:inline;">
+                  <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="pending" {% if transaction.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="completed" {% if transaction.status == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="failed" {% if transaction.status == 'failed' %}selected{% endif %}>Failed</option>
+                  </select>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted">No transactions yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+.admin-transactions-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.admin-header {
+  background: linear-gradient(135deg, #2ecc71 0%, #3498db 100%);
+  color: white;
+  padding: 2rem;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+}
+
+.header-content h1 {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.header-content p {
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.summary-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border-left: 4px solid #2ecc71;
+}
+
+.card-icon {
+  font-size: 2.5rem;
+}
+
+.card-content h4 {
+  color: #7f8c8d;
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.card-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #2ecc71;
+  margin: 0;
+}
+
+.payment-methods-section {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  margin-bottom: 2rem;
+}
+
+.payment-methods-section h3 {
+  color: #2c3e50;
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+  border-bottom: 2px solid #d5f4e6;
+  padding-bottom: 1rem;
+}
+
+.methods-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+}
+
+.method-card {
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border-left: 4px solid #3498db;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.method-icon {
+  font-size: 2rem;
+  color: #3498db;
+}
+
+.method-content h5 {
+  color: #2c3e50;
+  margin: 0 0 0.5rem 0;
+  font-weight: 600;
+}
+
+.method-content p {
+  color: #7f8c8d;
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+}
+
+.method-content .amount {
+  color: #2ecc71;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.transactions-section {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.transactions-section h3 {
+  color: #2c3e50;
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+  border-bottom: 2px solid #d5f4e6;
+  padding-bottom: 1rem;
+}
+
+.transactions-table {
+  margin-bottom: 0;
+}
+
+.transactions-table thead {
+  background: #f8f9fa;
+  border-bottom: 2px solid #2ecc71;
+}
+
+.transactions-table thead th {
+  color: #2c3e50;
+  font-weight: 700;
+  border: none;
+  padding: 1rem;
+}
+
+.transactions-table tbody tr:hover {
+  background: #f8f9fa;
+}
+
+.transactions-table tbody td {
+  padding: 1rem;
+  border-bottom: 1px solid #ecf0f1;
+}
+
+.badge {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form-select-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+  .header-content h1 {
+    font-size: 1.75rem;
+  }
+
+  .summary-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .methods-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .transactions-table {
+    font-size: 0.875rem;
+  }
+}
+</style>
+
+{% endblock %}

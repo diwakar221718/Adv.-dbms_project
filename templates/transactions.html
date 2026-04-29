@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="transactions-container">
+  <div class="transactions-header">
+    <h1><i class="fas fa-exchange-alt"></i> Transaction History</h1>
+    <p>View all your payment transactions</p>
+  </div>
+
+  {% if transactions %}
+    <div class="transactions-content">
+      <div class="table-responsive">
+        <table class="table transactions-table">
+          <thead>
+            <tr>
+              <th>Transaction ID</th>
+              <th>Order ID</th>
+              <th>Amount</th>
+              <th>Payment Method</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for transaction in transactions %}
+            <tr>
+              <td><strong>#{{ transaction.id }}</strong></td>
+              <td><a href="/orders">#{{ transaction.order_id }}</a></td>
+              <td><strong>${{ "%.2f"|format(transaction.amount) }}</strong></td>
+              <td>
+                <span class="badge bg-info">
+                  {% if transaction.payment_method == 'card' %}
+                    <i class="fas fa-credit-card"></i> Card
+                  {% elif transaction.payment_method == 'cash' %}
+                    <i class="fas fa-money-bill"></i> Cash
+                  {% elif transaction.payment_method == 'wallet' %}
+                    <i class="fas fa-wallet"></i> Wallet
+                  {% elif transaction.payment_method == 'bank' %}
+                    <i class="fas fa-university"></i> Bank
+                  {% else %}
+                    Pending
+                  {% endif %}
+                </span>
+              </td>
+              <td>
+                <span class="badge {% if transaction.status == 'completed' %}bg-success{% elif transaction.status == 'pending' %}bg-warning{% else %}bg-danger{% endif %}">
+                  {% if transaction.status == 'completed' %}
+                    <i class="fas fa-check"></i> Completed
+                  {% elif transaction.status == 'pending' %}
+                    <i class="fas fa-clock"></i> Pending
+                  {% else %}
+                    <i class="fas fa-times"></i> Failed
+                  {% endif %}
+                </span>
+              </td>
+              <td>{{ transaction.created_at }}</td>
+              <td>
+                <a href="/orders" class="btn btn-sm btn-primary">
+                  <i class="fas fa-eye"></i> View Order
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">💳</div>
+      <h3>No Transactions Yet</h3>
+      <p>You haven't made any payments yet. Start by placing an order!</p>
+      <a href="/menu" class="btn btn-primary btn-lg">
+        <i class="fas fa-utensils"></i> Browse Menu
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+<style>
+.transactions-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.transactions-header {
+  background: linear-gradient(135deg, #2ecc71 0%, #3498db 100%);
+  color: white;
+  padding: 2rem;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.transactions-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.transactions-header p {
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.transactions-content {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.transactions-table {
+  margin-bottom: 0;
+}
+
+.transactions-table thead {
+  background: #f8f9fa;
+  border-bottom: 2px solid #2ecc71;
+}
+
+.transactions-table thead th {
+  color: #2c3e50;
+  font-weight: 700;
+  border: none;
+  padding: 1rem;
+}
+
+.transactions-table tbody tr:hover {
+  background: #f8f9fa;
+}
+
+.transactions-table tbody td {
+  padding: 1rem;
+  border-bottom: 1px solid #ecf0f1;
+  vertical-align: middle;
+}
+
+.badge {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+  color: #7f8c8d;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .transactions-header h1 {
+    font-size: 1.75rem;
+  }
+
+  .transactions-table {
+    font-size: 0.875rem;
+  }
+
+  .transactions-table thead th,
+  .transactions-table tbody td {
+    padding: 0.75rem 0.5rem;
+  }
+}
+</style>
+
+{% endblock %}

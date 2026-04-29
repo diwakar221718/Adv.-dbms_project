@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="menu-container">
+  <div class="menu-header">
+    <h1><i class="fas fa-utensils"></i> Our Menu</h1>
+    <p>Browse and add items to your cart</p>
+  </div>
+
+  {% if items %}
+    <form method="POST" class="menu-form">
+      <div class="menu-grid">
+        {% for item in items %}
+        <div class="menu-item">
+          <div class="item-image" style="background: linear-gradient(135deg, #2ecc71 0%, #3498db 100%); display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-utensils" style="font-size: 2.5rem; color: white;"></i>
+          </div>
+          <div class="item-details">
+            <h4>{{ item.name }}</h4>
+            <p class="item-desc">{{ item.description }}</p>
+            <div class="item-footer">
+              <span class="item-price">${{ "%.2f"|format(item.price) }}</span>
+              <div class="qty-input">
+                <label for="qty_{{ item.id }}">Qty:</label>
+                <input type="number" id="qty_{{ item.id }}" name="quantity_{{ item.id }}" min="0" value="0" class="form-control">
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="menu-actions">
+        <button type="submit" class="btn btn-success btn-lg">
+          <i class="fas fa-shopping-cart"></i> Add to Cart
+        </button>
+        <a href="/" class="btn btn-outline-secondary btn-lg">
+          <i class="fas fa-arrow-left"></i> Back to Home
+        </a>
+      </div>
+    </form>
+  {% else %}
+    <div class="alert alert-info">
+      <i class="fas fa-info-circle"></i> No menu items available yet. Please check back later!
+    </div>
+  {% endif %}
+</div>
+
+<style>
+.menu-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.menu-header {
+  background: linear-gradient(135deg, #2ecc71 0%, #3498db 100%);
+  color: white;
+  padding: 2rem;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.menu-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.menu-header p {
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.menu-form {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.menu-item {
+  background: #f8f9fa;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #ecf0f1;
+  transition: all 0.3s ease;
+}
+
+.menu-item:hover {
+  border-color: #2ecc71;
+  box-shadow: 0 8px 16px rgba(46, 204, 113, 0.15);
+  transform: translateY(-4px);
+}
+
+.item-image {
+  width: 100%;
+  height: 180px;
+  background-size: cover;
+  background-position: center;
+}
+
+.item-details {
+  padding: 1.5rem;
+}
+
+.item-details h4 {
+  font-size: 1.25rem;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+}
+
+.item-desc {
+  color: #7f8c8d;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+
+.item-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.item-price {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2ecc71;
+}
+
+.qty-input {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.qty-input label {
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.qty-input input {
+  width: 70px;
+  padding: 0.5rem;
+  border: 2px solid #2ecc71;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.menu-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.menu-actions .btn {
+  min-width: 200px;
+}
+
+@media (max-width: 768px) {
+  .menu-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+  
+  .menu-header h1 {
+    font-size: 1.75rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .menu-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .item-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .menu-actions {
+    flex-direction: column;
+  }
+  
+  .menu-actions .btn {
+    width: 100%;
+  }
+}
+</style>
+
+<script>
+// Update cart badge when form is submitted
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.querySelector('.menu-form');
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      // Calculate total items being added
+      const inputs = form.querySelectorAll('input[type="number"]');
+      let totalItems = 0;
+      inputs.forEach(input => {
+        totalItems += parseInt(input.value) || 0;
+      });
+      
+      if (totalItems > 0) {
+        // Update badge
+        const badge = document.querySelector('.cart-badge');
+        if (badge) {
+          const currentCount = parseInt(badge.textContent) || 0;
+          badge.textContent = currentCount + totalItems;
+        }
+      }
+    });
+  }
+});
+</script>
+
+{% endblock %}

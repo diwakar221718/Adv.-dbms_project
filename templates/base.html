@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FreshBit Restaurant</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+  <div class="container-fluid navbar-container">
+    <a class="navbar-brand" href="/">
+      <span class="brand-icon">🍽️</span>
+      <span class="brand-text">FreshBit</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="/menu">
+            <i class="fas fa-utensils"></i> Menu
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/booking">
+            <i class="fas fa-calendar"></i> Book Table
+          </a>
+        </li>
+        
+        {% if session.user_id %}
+          <li class="nav-item">
+            <a class="nav-link cart-link" href="/cart">
+              <i class="fas fa-shopping-cart"></i>
+              <span class="cart-badge" id="cartBadge"></span>
+            </a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+              <i class="fas fa-user-circle"></i> {{ session.user_name }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+              {% if not session.is_admin %}
+                <li><a class="dropdown-item" href="/orders"><i class="fas fa-box"></i> My Orders</a></li>
+              {% endif %}
+              {% if session.is_admin %}
+                <li><a class="dropdown-item" href="/admin"><i class="fas fa-cog"></i> Admin Panel</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link btn-login" href="/login">Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link btn-register" href="/register">Register</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="container mt-3">
+      {% for m in messages %}
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+          <i class="fas fa-info-circle"></i> {{ m }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- Main Content -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h5>FreshBit Restaurant</h5>
+        <p>Fresh, healthy dining at your fingertips</p>
+      </div>
+      <div class="footer-section">
+        <h5>Quick Links</h5>
+        <ul>
+          <li><a href="/menu">Menu</a></li>
+          <li><a href="/booking">Book Table</a></li>
+          <li><a href="/orders">Orders</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h5>Follow Us</h5>
+        <div class="social-links">
+          <a href="#" class="social-icon"><i class="fab fa-facebook"></i></a>
+          <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 FreshBit Restaurant. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/script.js"></script>
+<script>
+// Initialize cart badge on page load
+document.addEventListener('DOMContentLoaded', function() {
+  updateCartBadgeFromServer();
+});
+
+// Update cart badge from server
+function updateCartBadgeFromServer() {
+  const badge = document.getElementById('cartBadge');
+  if (!badge) return;
+  
+  // Fetch cart count from server
+  fetch('/api/cart-count')
+    .then(response => response.json())
+    .then(data => {
+      if (data.count > 0) {
+        badge.textContent = data.count;
+        badge.style.display = 'flex';
+      } else {
+        badge.style.display = 'none';
+      }
+    })
+    .catch(error => {
+      console.log('Cart count fetch error:', error);
+      // Fallback to localStorage
+      const stored = localStorage.getItem('cartCount');
+      const count = stored ? parseInt(stored) : 0;
+      if (count > 0) {
+        badge.textContent = count;
+        badge.style.display = 'flex';
+      }
+    });
+}
+
+// Update cart badge when form is submitted
+document.addEventListener('submit', function(e) {
+  const form = e.target;
+  
+  // Check if it's a menu form or featured form
+  if (form.classList.contains('menu-form') || form.classList.contains('featured-form')) {
+    // Calculate total items being added
+    const inputs = form.querySelectorAll('input[type="number"]');
+    let totalItems = 0;
+    inputs.forEach(input => {
+      const qty = parseInt(input.value) || 0;
+      if (qty > 0) totalItems++;
+    });
+    
+    if (totalItems > 0) {
+      // Update badge after a short delay (after form submission)
+      setTimeout(updateCartBadgeFromServer, 500);
+    }
+  }
+});
+
+// Update badge when page loads (in case of redirect from cart)
+window.addEventListener('load', function() {
+  updateCartBadgeFromServer();
+});
+</script>
+</body>
+</html>

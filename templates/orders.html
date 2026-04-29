@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Your Orders</h2>
+{% if orders and orders|length>0 %}
+<table class="table">
+<thead><tr><th>ID</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+<tbody>
+{% for o in orders %}
+<tr>
+  <td>{{ o.id }}</td>
+  <td>{{ o.total_price }}</td>
+  <td>{{ o.status }}</td>
+  <td>{{ o.created_at }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<p>No orders yet.</p>
+{% endif %}
+{% endblock %}

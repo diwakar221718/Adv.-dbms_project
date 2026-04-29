@@ -1,0 +1,593 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="admin-container">
+  <!-- Admin Header -->
+  <div class="admin-header">
+    <div class="header-content">
+      <h1><i class="fas fa-cog"></i> Admin Dashboard</h1>
+      <p>Manage your restaurant operations</p>
+    </div>
+    <div class="header-actions">
+      <a href="/admin/analytics" class="btn btn-info">
+        <i class="fas fa-chart-line"></i> View Analytics
+      </a>
+    </div>
+  </div>
+
+  <!-- Admin Navigation Tabs -->
+  <ul class="nav nav-tabs admin-tabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="tables-tab" data-bs-toggle="tab" data-bs-target="#tables" type="button" role="tab">
+        <i class="fas fa-table"></i> Tables
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="menu-tab" data-bs-toggle="tab" data-bs-target="#menu" type="button" role="tab">
+        <i class="fas fa-utensils"></i> Menu
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="reservations-tab" data-bs-toggle="tab" data-bs-target="#reservations" type="button" role="tab">
+        <i class="fas fa-calendar"></i> Reservations
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab">
+        <i class="fas fa-box"></i> Orders
+      </button>
+    </li>
+  </ul>
+
+  <!-- Tab Content -->
+  <div class="tab-content admin-content">
+    
+    <!-- Tables Tab -->
+    <div class="tab-pane fade show active" id="tables" role="tabpanel">
+      <div class="admin-section">
+        <h2>Manage Tables</h2>
+        
+        <!-- Add Table Form -->
+        <div class="admin-form-card">
+          <h4>Add New Table</h4>
+          <form method="POST" action="/admin/add_table" class="admin-form">
+            <div class="form-group">
+              <label for="capacity">Table Capacity</label>
+              <input type="number" id="capacity" name="capacity" class="form-control" min="1" max="20" required>
+            </div>
+            <button type="submit" class="btn btn-success">
+              <i class="fas fa-plus"></i> Add Table
+            </button>
+          </form>
+        </div>
+
+        <!-- Tables List -->
+        <div class="admin-list-card">
+          <h4>All Tables</h4>
+          {% if tables %}
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Table ID</th>
+                    <th>Capacity</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for table in tables %}
+                    <tr>
+                      <td><strong>#{{ table.id }}</strong></td>
+                      <td>{{ table.capacity }} seats</td>
+                      <td>
+                        <span class="badge bg-success">Available</span>
+                      </td>
+                      <td>
+                        <form method="POST" action="/admin/delete_table/{{ table.id }}" style="display:inline;">
+                          <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this table?')">
+                            <i class="fas fa-trash"></i> Delete
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-muted">No tables added yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Tab -->
+    <div class="tab-pane fade" id="menu" role="tabpanel">
+      <div class="admin-section">
+        <h2>Manage Menu</h2>
+        
+        <!-- Add Menu Item Form -->
+        <div class="admin-form-card">
+          <h4>Add New Menu Item</h4>
+          <form method="POST" action="/admin/add_menu" class="admin-form">
+            <div class="form-group">
+              <label for="name">Item Name</label>
+              <input type="text" id="name" name="name" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="description">Description</label>
+              <textarea id="description" name="description" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="price">Price ($)</label>
+              <input type="number" id="price" name="price" class="form-control" step="0.01" min="0" required>
+            </div>
+            <button type="submit" class="btn btn-success">
+              <i class="fas fa-plus"></i> Add Item
+            </button>
+          </form>
+        </div>
+
+        <!-- Menu Items List -->
+        <div class="admin-list-card">
+          <h4>All Menu Items</h4>
+          {% if menu %}
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Item Name</th>
+                    <th>Description</th>
+                    <th>Price</th>
+                    <th>Availability</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in menu %}
+                    <tr>
+                      <td><strong>{{ item.name }}</strong></td>
+                      <td>{{ item.description[:50] }}...</td>
+                      <td>${{ "%.2f"|format(item.price) }}</td>
+                      <td>
+                        <span class="badge {% if item.availability == 'available' %}bg-success{% else %}bg-danger{% endif %}">
+                          {{ item.availability | replace('available', 'Available') | replace('unavailable', 'Unavailable') }}
+                        </span>
+                      </td>
+                      <td>
+                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#editMenuModal" onclick="editMenuItem({{ item.id }}, '{{ item.name }}', '{{ item.description }}', {{ item.price }}, '{{ item.availability }}')">
+                          <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <form method="POST" action="/admin/delete_menu/{{ item.id }}" style="display:inline;">
+                          <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this item?')">
+                            <i class="fas fa-trash"></i> Delete
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-muted">No menu items added yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Reservations Tab -->
+    <div class="tab-pane fade" id="reservations" role="tabpanel">
+      <div class="admin-section">
+        <h2>Manage Reservations</h2>
+        
+        <!-- Reservations List -->
+        <div class="admin-list-card">
+          {% if reservations %}
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Table</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for res in reservations %}
+                    <tr>
+                      <td><strong>{{ res.user_name }}</strong></td>
+                      <td>Table #{{ res.table_id }} ({{ res.capacity }} seats)</td>
+                      <td>{{ res.reservation_date }}</td>
+                      <td>{{ res.reservation_time }}</td>
+                      <td>
+                        <span class="badge bg-info">{{ res.status or 'pending' }}</span>
+                      </td>
+                      <td>
+                        <a href="/admin/reservation/{{ res.id }}/confirmed" class="btn btn-sm btn-success">
+                          <i class="fas fa-check"></i> Confirm
+                        </a>
+                        <a href="/admin/reservation/{{ res.id }}/cancelled" class="btn btn-sm btn-danger">
+                          <i class="fas fa-times"></i> Cancel
+                        </a>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-muted">No reservations yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders Tab -->
+    <div class="tab-pane fade" id="orders" role="tabpanel">
+      <div class="admin-section">
+        <h2>Manage Orders</h2>
+        
+        <!-- Orders List -->
+        <div class="admin-list-card">
+          {% if orders %}
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Total Price</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for order in orders %}
+                    <tr>
+                      <td><strong>#{{ order.id }}</strong></td>
+                      <td>{{ order.name }}</td>
+                      <td>${{ "%.2f"|format(order.total_price) }}</td>
+                      <td>
+                        <span class="badge {% if order.status == 'P' %}bg-warning{% elif order.status == 'PR' %}bg-info{% elif order.status == 'R' %}bg-primary{% else %}bg-success{% endif %}">
+                          {% if order.status == 'P' %}Pending
+                          {% elif order.status == 'PR' %}Preparing
+                          {% elif order.status == 'R' %}Ready
+                          {% elif order.status == 'C' %}Completed
+                          {% else %}Unknown{% endif %}
+                        </span>
+                      </td>
+                      <td>{{ order.created_at }}</td>
+                      <td>
+                        <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#orderDetailsModal" onclick="viewOrderDetails({{ order.id }})">
+                          <i class="fas fa-eye"></i> View
+                        </button>
+                        <form method="POST" action="/admin/update_order" style="display:inline;">
+                          <input type="hidden" name="id" value="{{ order.id }}">
+                          <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="P" {% if order.status == 'P' %}selected{% endif %}>Pending</option>
+                            <option value="PR" {% if order.status == 'PR' %}selected{% endif %}>Preparing</option>
+                            <option value="R" {% if order.status == 'R' %}selected{% endif %}>Ready</option>
+                            <option value="C" {% if order.status == 'C' %}selected{% endif %}>Completed</option>
+                          </select>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-muted">No orders yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Edit Menu Item Modal -->
+<div class="modal fade" id="editMenuModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Edit Menu Item</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="/admin/update_menu">
+        <div class="modal-body">
+          <input type="hidden" id="editItemId" name="id">
+          <div class="form-group mb-3">
+            <label for="editItemName">Item Name</label>
+            <input type="text" id="editItemName" name="name" class="form-control" required>
+          </div>
+          <div class="form-group mb-3">
+            <label for="editItemDesc">Description</label>
+            <textarea id="editItemDesc" name="description" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="form-group mb-3">
+            <label for="editItemPrice">Price ($)</label>
+            <input type="number" id="editItemPrice" name="price" class="form-control" step="0.01" min="0" required>
+          </div>
+          <div class="form-group mb-3">
+            <label for="editItemAvail">Availability</label>
+            <select id="editItemAvail" name="availability" class="form-select">
+              <option value="available">Available</option>
+              <option value="unavailable">Unavailable</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Order Details Modal -->
+<div class="modal fade" id="orderDetailsModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Order Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="orderDetailsContent">
+          <p class="text-muted">Loading...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.admin-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.admin-header {
+  background: linear-gradient(135deg, #2ecc71 0%, #3498db 100%);
+  color: white;
+  padding: 2rem;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+}
+
+.header-content {
+  flex: 1;
+}
+
+.header-content h1 {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.header-content p {
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.header-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.header-actions .btn {
+  white-space: nowrap;
+}
+
+.admin-tabs {
+  border-bottom: 2px solid #2ecc71;
+  margin-bottom: 2rem;
+}
+
+.admin-tabs .nav-link {
+  color: #2c3e50;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.admin-tabs .nav-link:hover {
+  color: #2ecc71;
+}
+
+.admin-tabs .nav-link.active {
+  color: #2ecc71;
+  border-bottom-color: #2ecc71;
+  background: none;
+}
+
+.admin-content {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.admin-section h2 {
+  color: #2c3e50;
+  margin-bottom: 2rem;
+  font-size: 1.75rem;
+  border-bottom: 2px solid #d5f4e6;
+  padding-bottom: 1rem;
+}
+
+.admin-form-card {
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  border-left: 4px solid #2ecc71;
+}
+
+.admin-form-card h4 {
+  color: #2c3e50;
+  margin-bottom: 1rem;
+}
+
+.admin-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+
+.admin-form .form-group {
+  margin-bottom: 0;
+}
+
+.admin-form button {
+  height: fit-content;
+}
+
+.admin-list-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border: 1px solid #ecf0f1;
+}
+
+.admin-list-card h4 {
+  color: #2c3e50;
+  margin-bottom: 1rem;
+}
+
+.table {
+  margin-bottom: 0;
+}
+
+.table thead {
+  background: #f8f9fa;
+  border-bottom: 2px solid #2ecc71;
+}
+
+.table thead th {
+  color: #2c3e50;
+  font-weight: 700;
+  border: none;
+}
+
+.table tbody tr:hover {
+  background: #f8f9fa;
+}
+
+.badge {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.form-select-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+  .admin-header {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .header-content h1 {
+    font-size: 1.75rem;
+  }
+  
+  .header-actions {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .admin-form {
+    grid-template-columns: 1fr;
+  }
+  
+  .table {
+    font-size: 0.875rem;
+  }
+}
+</style>
+
+<script>
+function editMenuItem(id, name, description, price, availability) {
+  document.getElementById('editItemId').value = id;
+  document.getElementById('editItemName').value = name;
+  document.getElementById('editItemDesc').value = description;
+  document.getElementById('editItemPrice').value = price;
+  document.getElementById('editItemAvail').value = availability;
+}
+
+function viewOrderDetails(orderId) {
+  fetch(`/admin/order-details/${orderId}`)
+    .then(response => response.json())
+    .then(data => {
+      let html = `
+        <div class="order-details-card">
+          <h6>Order #${data.id}</h6>
+          <p><strong>Customer:</strong> ${data.customer_name}</p>
+          <p><strong>Total:</strong> $${data.total_price.toFixed(2)}</p>
+          <p><strong>Status:</strong> ${getStatusName(data.status)}</p>
+          <p><strong>Date:</strong> ${data.created_at}</p>
+          <hr>
+          <h6>Items:</h6>
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+      data.items.forEach(item => {
+        html += `
+              <tr>
+                <td>${item.name}</td>
+                <td>${item.quantity}</td>
+                <td>$${item.price.toFixed(2)}</td>
+                <td>$${(item.quantity * item.price).toFixed(2)}</td>
+              </tr>
+        `;
+      });
+      html += `
+            </tbody>
+          </table>
+        </div>
+      `;
+      document.getElementById('orderDetailsContent').innerHTML = html;
+    })
+    .catch(error => {
+      document.getElementById('orderDetailsContent').innerHTML = '<p class="text-danger">Error loading order details</p>';
+    });
+}
+
+function getStatusName(status) {
+  const statusMap = {
+    'P': 'Pending',
+    'PR': 'Preparing',
+    'R': 'Ready',
+    'C': 'Completed'
+  };
+  return statusMap[status] || 'Unknown';
+}
+</script>
+
+{% endblock %}

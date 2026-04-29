@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-content">
+    <h1 class="hero-title">Welcome to FreshBit Restaurant</h1>
+    <p class="hero-subtitle">Fresh, healthy dining at your fingertips</p>
+    <div class="hero-cta">
+      <a href="/menu" class="btn btn-primary btn-lg">
+        <i class="fas fa-utensils"></i> Browse Menu
+      </a>
+      <a href="/booking" class="btn btn-outline-light btn-lg">
+        <i class="fas fa-calendar"></i> Book a Table
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+  <div class="container">
+    <h2 class="section-title">What We Offer</h2>
+    <div class="features-grid">
+      <!-- Browse Menu Card -->
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h3>Browse Menu</h3>
+        <p>Explore our diverse selection of fresh, healthy dishes crafted with premium ingredients.</p>
+        <a href="/menu" class="feature-link">View Menu <i class="fas fa-arrow-right"></i></a>
+      </div>
+      
+      <!-- Book Table Card -->
+      <div class="feature-card">
+        <div class="feature-icon">📅</div>
+        <h3>Book a Table</h3>
+        <p>Reserve your table in advance and enjoy a seamless dining experience.</p>
+        <a href="/booking" class="feature-link">Book Now <i class="fas fa-arrow-right"></i></a>
+      </div>
+      
+      <!-- Track Orders Card -->
+      <div class="feature-card">
+        <div class="feature-icon">📦</div>
+        <h3>Track Orders</h3>
+        <p>Monitor your orders in real-time and get updates on your food preparation.</p>
+        <a href="/orders" class="feature-link">View Orders <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Menu Items Section -->
+{% if menu_items %}
+<section class="featured-items-section">
+  <div class="container">
+    <h2 class="section-title">Featured Dishes</h2>
+    {% if session.get('user_id') %}
+      <!-- User is logged in - show form with quantity selectors -->
+      <form method="POST" action="/add-to-cart-featured" class="featured-form">
+        <div class="featured-items-grid">
+          {% for item in menu_items %}
+          <div class="menu-item-card">
+            <div class="item-image" style="background: linear-gradient(135deg, #2ecc71 0%, #3498db 100%); display: flex; align-items: center; justify-content: center;">
+              <i class="fas fa-utensils" style="font-size: 3rem; color: white;"></i>
+            </div>
+            <div class="item-content">
+              <h4>{{ item.name }}</h4>
+              <p class="item-description">{{ item.description }}</p>
+              <div class="item-footer">
+                <span class="item-price">${{ "%.2f"|format(item.price) }}</span>
+                <div class="qty-selector">
+                  <input type="hidden" name="item_id_{{ loop.index }}" value="{{ item.id }}">
+                  <input type="number" name="quantity_{{ loop.index }}" min="0" max="100" value="0" class="qty-input" placeholder="Qty">
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="featured-actions">
+          <button type="submit" class="btn btn-success btn-lg">
+            <i class="fas fa-shopping-cart"></i> Add Selected to Cart
+          </button>
+        </div>
+      </form>
+    {% else %}
+      <!-- User is not logged in - show items but with login prompt -->
+      <div class="featured-items-grid">
+        {% for item in menu_items %}
+        <div class="menu-item-card">
+          <div class="item-image" style="background: linear-gradient(135deg, #2ecc71 0%, #3498db 100%); display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-utensils" style="font-size: 3rem; color: white;"></i>
+          </div>
+          <div class="item-content">
+            <h4>{{ item.name }}</h4>
+            <p class="item-description">{{ item.description }}</p>
+            <div class="item-footer">
+              <span class="item-price">${{ "%.2f"|format(item.price) }}</span>
+              <a href="/login" class="btn btn-sm btn-info">Login to Order</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="featured-actions">
+        <p class="login-prompt">
+          <i class="fas fa-lock"></i> Please <a href="/login">login</a> to add items to your cart
+        </p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Restaurant Info Section -->
+<section class="info-section">
+  <div class="container">
+    <div class="info-grid">
+      <!-- Hours -->
+      <div class="info-card">
+        <div class="info-icon">🕐</div>
+        <h4>Hours</h4>
+        <p><strong>Mon - Thu:</strong> 11am - 10pm</p>
+        <p><strong>Fri - Sat:</strong> 11am - 11pm</p>
+        <p><strong>Sun:</strong> 12pm - 9pm</p>
+      </div>
+      
+      <!-- Location -->
+      <div class="info-card">
+        <div class="info-icon">📍</div>
+        <h4>Location</h4>
+        <p>123 Green Street</p>
+        <p>Downtown District</p>
+        <p>City, State 12345</p>
+      </div>
+      
+      <!-- Contact -->
+      <div class="info-card">
+        <div class="info-icon">📞</div>
+        <h4>Contact</h4>
+        <p><strong>Phone:</strong> (555) 123-4567</p>
+        <p><strong>Email:</strong> hello@freshbite.com</p>
+        <p><strong>Support:</strong> 24/7 Available</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.featured-items-section {
+  padding: 4rem 0;
+  background: white;
+  margin-bottom: 3rem;
+}
+
+.featured-items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.menu-item-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.menu-item-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+}
+
+.item-image {
+  width: 100%;
+  height: 200px;
+  background-size: cover;
+  background-position: center;
+  background-color: #d5f4e6;
+}
+
+.item-content {
+  padding: 1.5rem;
+}
+
+.item-content h4 {
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: #2c3e50;
+}
+
+.item-description {
+  color: #7f8c8d;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+
+.item-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.item-price {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2ecc71;
+}
+
+.qty-selector {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.qty-input {
+  width: 70px;
+  padding: 0.5rem;
+  border: 2px solid #2ecc71;
+  border-radius: 6px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.qty-input:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.featured-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.featured-actions .btn {
+  min-width: 250px;
+}
+
+.login-prompt {
+  text-align: center;
+  font-size: 1.1rem;
+  color: #2c3e50;
+  padding: 1.5rem;
+  background: #f0f8ff;
+  border-radius: 8px;
+  border-left: 4px solid #3498db;
+}
+
+.login-prompt a {
+  color: #2ecc71;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login-prompt a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .featured-items-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+
+@media (max-width: 576px) {
+  .featured-items-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+{% endblock %}

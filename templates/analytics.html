@@ -1,0 +1,438 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="analytics-container">
+  <!-- Analytics Header -->
+  <div class="analytics-header">
+    <h1><i class="fas fa-chart-line"></i> Analytics & Reports</h1>
+    <p>Restaurant performance and insights</p>
+  </div>
+
+  <!-- Key Metrics Cards -->
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-icon">💰</div>
+      <div class="metric-content">
+        <h4>Total Revenue</h4>
+        <p class="metric-value">${{ "%.2f"|format(total_revenue) }}</p>
+        <small>All time</small>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon">📦</div>
+      <div class="metric-content">
+        <h4>Total Orders</h4>
+        <p class="metric-value">{{ total_orders }}</p>
+        <small>Completed orders</small>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon">👥</div>
+      <div class="metric-content">
+        <h4>Total Customers</h4>
+        <p class="metric-value">{{ total_customers }}</p>
+        <small>Registered users</small>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon">📅</div>
+      <div class="metric-content">
+        <h4>Total Reservations</h4>
+        <p class="metric-value">{{ total_reservations }}</p>
+        <small>All bookings</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="charts-section">
+    <!-- Top Menu Items -->
+    <div class="chart-card">
+      <h3>Top 5 Menu Items</h3>
+      <div class="chart-content">
+        {% if top_menu_items %}
+          <table class="analytics-table">
+            <thead>
+              <tr>
+                <th>Item Name</th>
+                <th>Orders</th>
+                <th>Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in top_menu_items %}
+              <tr>
+                <td>{{ item.name }}</td>
+                <td><span class="badge bg-info">{{ item.order_count }}</span></td>
+                <td>${{ "%.2f"|format(item.revenue) }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="text-muted">No data available</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Order Status Distribution -->
+    <div class="chart-card">
+      <h3>Order Status Distribution</h3>
+      <div class="chart-content">
+        {% if order_status_dist %}
+          <table class="analytics-table">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Count</th>
+                <th>Percentage</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for status, count in order_status_dist.items() %}
+              <tr>
+                <td>
+                  <span class="badge bg-primary">{{ status or 'Pending' }}</span>
+                </td>
+                <td>{{ count }}</td>
+                <td>{{ "%.1f"|format((count / total_orders * 100) if total_orders > 0 else 0) }}%</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="text-muted">No data available</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Reports -->
+  <div class="reports-section">
+    <!-- Recent Orders Report -->
+    <div class="report-card">
+      <h3>Recent Orders (Last 10)</h3>
+      <div class="report-content">
+        {% if recent_orders %}
+          <div class="table-responsive">
+            <table class="table analytics-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                  <td><strong>#{{ order.id }}</strong></td>
+                  <td>{{ order.name }}</td>
+                  <td>${{ "%.2f"|format(order.total_price) }}</td>
+                  <td>
+                    <span class="badge bg-warning">{{ order.status or 'Pending' }}</span>
+                  </td>
+                  <td>{{ order.created_at }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted">No orders yet</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Reservation Report -->
+    <div class="report-card">
+      <h3>Recent Reservations (Last 10)</h3>
+      <div class="report-content">
+        {% if recent_reservations %}
+          <div class="table-responsive">
+            <table class="table analytics-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Table</th>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for res in recent_reservations %}
+                <tr>
+                  <td><strong>{{ res.user_name }}</strong></td>
+                  <td>Table #{{ res.table_id }} ({{ res.capacity }} seats)</td>
+                  <td>{{ res.reservation_date }}</td>
+                  <td>{{ res.reservation_time }}</td>
+                  <td>
+                    <span class="badge bg-info">{{ res.status or 'Pending' }}</span>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted">No reservations yet</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Statistics -->
+  <div class="summary-section">
+    <div class="summary-card">
+      <h3>Summary Statistics</h3>
+      <div class="summary-stats">
+        <div class="stat-item">
+          <span class="stat-label">Average Order Value:</span>
+          <span class="stat-value">${{ "%.2f"|format(avg_order_value) }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Total Menu Items:</span>
+          <span class="stat-value">{{ total_menu_items }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Total Tables:</span>
+          <span class="stat-value">{{ total_tables }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Reservation Rate:</span>
+          <span class="stat-value">{{ "%.1f"|format((total_reservations / total_customers * 100) if total_customers > 0 else 0) }}%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.analytics-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.analytics-header {
+  background: linear-gradient(135deg, #2ecc71 0%, #3498db 100%);
+  color: white;
+  padding: 2rem;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.analytics-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.analytics-header p {
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+/* Metrics Grid */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.metric-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border-left: 4px solid #2ecc71;
+}
+
+.metric-icon {
+  font-size: 2.5rem;
+}
+
+.metric-content h4 {
+  color: #7f8c8d;
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #2ecc71;
+  margin: 0;
+}
+
+.metric-content small {
+  color: #95a5a6;
+  font-size: 0.85rem;
+}
+
+/* Charts Section */
+.charts-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.chart-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.chart-card h3 {
+  color: #2c3e50;
+  margin-bottom: 1rem;
+  font-weight: 700;
+  border-bottom: 2px solid #d5f4e6;
+  padding-bottom: 0.75rem;
+}
+
+.chart-content {
+  min-height: 200px;
+}
+
+/* Reports Section */
+.reports-section {
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.report-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.report-card h3 {
+  color: #2c3e50;
+  margin-bottom: 1rem;
+  font-weight: 700;
+  border-bottom: 2px solid #d5f4e6;
+  padding-bottom: 0.75rem;
+}
+
+.analytics-table {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.analytics-table thead {
+  background: #f8f9fa;
+  border-bottom: 2px solid #2ecc71;
+}
+
+.analytics-table thead th {
+  color: #2c3e50;
+  font-weight: 700;
+  padding: 1rem;
+  border: none;
+}
+
+.analytics-table tbody tr:hover {
+  background: #f8f9fa;
+}
+
+.analytics-table tbody td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #ecf0f1;
+}
+
+/* Summary Section */
+.summary-section {
+  margin-bottom: 2rem;
+}
+
+.summary-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.summary-card h3 {
+  color: #2c3e50;
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+  border-bottom: 2px solid #d5f4e6;
+  padding-bottom: 0.75rem;
+}
+
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid #3498db;
+}
+
+.stat-label {
+  color: #7f8c8d;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2ecc71;
+}
+
+.badge {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.text-muted {
+  color: #95a5a6;
+  text-align: center;
+  padding: 2rem;
+}
+
+@media (max-width: 768px) {
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .charts-section {
+    grid-template-columns: 1fr;
+  }
+  
+  .metric-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .analytics-header h1 {
+    font-size: 1.75rem;
+  }
+}
+</style>
+
+{% endblock %}
