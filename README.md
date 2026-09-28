@@ -32,59 +32,6 @@ A complete web-based restaurant management system built with Flask and MySQL. Al
 - **Database Driver:** PyMySQL 1.1.0
 - **Icons:** Font Awesome 6
 
-## 📋 Prerequisites
-
-- Python 3.11+
-- MySQL Server
-- pip (Python package manager)
-
-## 🚀 Installation
-
-### 1. Clone the repository
-```bash
-git clone https://github.com/diwakar221718/Adv.-dbms_project.git
-cd Adv.-dbms_project
-```
-
-### 2. Create virtual environment
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
-
-### 3. Install dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Configure database
-- Update `config.py` with your MySQL credentials:
-```python
-DB_CONFIG = {
-    'host': 'localhost',
-    'user': 'your_mysql_user',
-    'password': 'your_mysql_password',
-    'database': 'restaurant_db'
-}
-```
-
-### 5. Create database and tables
-```bash
-# Create database
-mysql -u your_user -p -e "CREATE DATABASE restaurant_db;"
-
-# Import schema
-mysql -u your_user -p restaurant_db < create_transactions_table.sql
-```
-
-### 6. Run the application
-```bash
-python app.py
-```
-
-### 7. Access the application
-Open your browser and go to: `http://localhost:5000`
-
 ## 📁 Project Structure
 
 ```
@@ -127,13 +74,6 @@ restaurant_app/
 ✅ ACID database transactions
 ✅ Password validation
 ✅ Email format validation
-
-## 💳 Payment Methods
-
-1. **Credit/Debit Card** 💳
-2. **Cash on Delivery** 💵
-3. **Digital Wallet** 📱
-4. **Bank Transfer** 🏦
 
 ## 📊 Database Schema
 
@@ -178,74 +118,6 @@ Admins can view:
 - Payment method analysis
 - Business metrics
 
-## 📱 Responsive Design
-
-- ✅ Desktop (1920px+)
-- ✅ Tablet (768px - 1024px)
-- ✅ Mobile (320px - 767px)
-- ✅ All modern browsers supported
-
-## 🚀 Deployment
-
-### For Production
-
-1. **Install production WSGI server:**
-```bash
-pip install gunicorn
-```
-
-2. **Run with Gunicorn:**
-```bash
-gunicorn -w 4 -b 0.0.0.0:5000 app:app
-```
-
-3. **Configure web server (Nginx/Apache)**
-
-4. **Set up SSL certificate**
-
-5. **Configure environment variables**
-
-### Recommended Hosting
-- AWS (EC2 + RDS)
-- Google Cloud Platform
-- Azure
-- DigitalOcean
-- Heroku
-- Linode
-
-## 📚 Documentation
-
-- **TECH_STACK.md** - Detailed technology stack information
-- **PROJECT_OVERVIEW.md** - Complete project overview
-- **Code comments** - Inline documentation in app.py and models.py
-
-## 🐛 Known Issues
-
-None currently. System is production-ready.
-
-## 📝 License
-
-This project is open source and available under the MIT License.
-
-## 👨‍💻 Author
-
-Diwakar Yadav
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📞 Support
-
-For support, email: diwakar221718@gmail.com
-
-## ✅ Status
-
-**Production Ready:** Yes ✅
-
-All features implemented, tested, and ready for deployment.
-
----
 
 **Version:** 1.0
 **Last Updated:** April 29, 2026
